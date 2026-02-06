@@ -1,6 +1,6 @@
 const express = require('express');
 const mongoose = require('mongoose');
-
+const Memo = require('./models/Memo');
 const app = express();
 
 require('dotenv').config();
@@ -21,9 +21,42 @@ mongoose.connect(dbURI)
     .then(() => console.log("DB 연결 성공!"))
     .catch(err => console.log("DB 연결 에러: ", err));
 
-app.get('/', (req, res) => {
-    res.render('index');
+app.get('/', async (req, res) => {
+    try {
+        const memos = await Memo.find().sort({ date: -1 }); // 최신순 정렬
+        res.render('index', { memos: memos });
+    } catch (err) {
+        res.status(500).send('데이터를 불러오는데 실패했습니다.');
+    }
+    
 });
+
+
+
+app.post('/memos', async (req, res) => {
+    try {
+        const newMemo = new Memo({
+            content: req.body.content
+        });
+
+        await newMemo.save(); // 저장을 시도하는 부분.
+        res.redirect('/'); // 저장 후 홈으로 돌아가기
+
+    } catch (err) {
+        res.status(400).send('메모 저장 중 에러 발생');
+    }
+});
+
+
+app.post('/memos/delete/:id', async (req, res) => {
+    try {
+        await Memo.findByIdAndDelete(req.params.id);
+        res.redirect('/');
+    } catch (err) {
+        res.status(500).send('삭제 실패');
+    }
+});
+
 
 app.listen(3000, () => {
     console.log(`서버가 http://localhost:3000 에서 실행 중입니다.`);

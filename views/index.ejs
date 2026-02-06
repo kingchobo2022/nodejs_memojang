@@ -60,12 +60,15 @@
             <button type="submit">저장</button>
         </form>
         <ul>
+          <% memos.forEach(memo => { %>  
             <li>
-                <span>메모입니다.</span>
-                <form action="/memos/delete/11111" method="POST" style="display: inline;">
+                <span><%= memo.content %></span>
+                <form action="/memos/delete/<%= memo._id %>" method="POST" style="display: inline;">
                     <button type="submit" class="del-btn">삭제</button>
                 </form>
             </li>
+
+          <% }) %>  
         </ul>
     </div>    
 </body>
